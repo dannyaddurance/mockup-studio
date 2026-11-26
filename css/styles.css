@@ -111,6 +111,11 @@ button:disabled { opacity: 0.35; cursor: default; }
   font: inherit;
 }
 .text:focus { outline: none; border-color: var(--accent); }
+.ad-field { display: block; margin-top: 10px; color: var(--muted); }
+.ad-field span { display: flex; justify-content: space-between; }
+.ad-field output { font-variant-numeric: tabular-nums; }
+.ad-field .text { display: block; margin-top: 5px; }
+textarea.text { resize: vertical; }
 
 /* ---------- tiles, chips, swatches */
 

@@ -37,6 +37,27 @@
       </section>
 
       <section class="group">
+        <h3>Google Ads-preview</h3>
+        <p class="hint">Maak een indicatie van een mobiele zoekadvertentie. Google kan andere combinaties tonen.</p>
+        <label class="ad-field" for="adUrl">Weergave-URL
+          <input class="text" id="adUrl" type="text" maxlength="200" placeholder="www.jouwwebsite.nl" spellcheck="false">
+        </label>
+        <label class="ad-field" for="adHeadline1"><span>Kop 1 <output id="adHeadline1Count"></output></span>
+          <input class="text" id="adHeadline1" type="text" maxlength="30" placeholder="Eerste kop">
+        </label>
+        <label class="ad-field" for="adHeadline2"><span>Kop 2 <output id="adHeadline2Count"></output></span>
+          <input class="text" id="adHeadline2" type="text" maxlength="30" placeholder="Tweede kop">
+        </label>
+        <label class="ad-field" for="adDescription1"><span>Beschrijving 1 <output id="adDescription1Count"></output></span>
+          <textarea class="text" id="adDescription1" maxlength="90" rows="2" placeholder="Eerste beschrijving"></textarea>
+        </label>
+        <label class="ad-field" for="adDescription2"><span>Beschrijving 2 <output id="adDescription2Count"></output></span>
+          <textarea class="text" id="adDescription2" maxlength="90" rows="2" placeholder="Tweede beschrijving"></textarea>
+        </label>
+        <button class="btn ghost full" id="adPreviewBtn">Toon Google Ads-preview</button>
+      </section>
+
+      <section class="group">
         <h3>Stijl</h3>
         <div class="frame-grid" id="styleGrid"></div>
         <h4>Apparaat</h4>
@@ -219,6 +240,7 @@
   <script src="js/effects.js"></script>
   <script src="js/animate.js"></script>
   <script src="js/renderer.js"></script>
+  <script src="js/google-ads.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

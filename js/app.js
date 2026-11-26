@@ -89,6 +89,7 @@
     watermark: { enabled: false, text: '@jouwmerk', position: 'br', theme: 'light', opacity: 0.85, size: 26 },
     anim: { preset: 'zoom-in', duration: 4 },
     export: { format: 'png', mult: 2 },
+    googleAd: { enabled: false, url: '', headline1: '', headline2: '', description1: '', description2: '' },
   };
 
   const FRAME_ICONS = {
@@ -150,7 +151,7 @@
     bgImageId: 0,
     placeholders: null,
   };
-  const hasMedia = () => assets.media.some(Boolean);
+  const hasMedia = () => state.googleAd.enabled || assets.media.some(Boolean);
   const isVideo = (src) => src instanceof HTMLVideoElement;
   const projector = new Projector();
   const preview = $('#preview');
@@ -197,7 +198,18 @@
 
   // ---------- sources, mockups and background caches
 
+  let adSource = { key: null, canvas: null, thumb: null };
   function currentSource(slot, st = state) {
+    if (slot === 0 && st.googleAd.enabled) {
+      const key = JSON.stringify(st.googleAd);
+      if (adSource.key !== key) {
+        const canvas = window.MS.googleAds.draw(st.googleAd);
+        const thumb = util.makeCanvas(80, 173);
+        thumb.ctx.drawImage(canvas, 0, 0, thumb.canvas.width, thumb.canvas.height);
+        adSource = { key, canvas, thumb: thumb.canvas.toDataURL('image/png') };
+      }
+      return { src: adSource.canvas, id: 'ad' + key };
+    }
     if (assets.media[slot]) return { src: assets.media[slot], id: 'media' + assets.ids[slot] };
     if (!assets.placeholders) {
       assets.placeholders = { wide: util.makePlaceholder(false), tall: util.makePlaceholder(true) };
@@ -534,7 +546,7 @@
   // Videos in the current layout; exports and the timeline only look at these.
   function activeVideos() {
     if (state.hideMockup) return [];
-    return assets.media.slice(0, slotCount(state.layout)).filter(isVideo);
+    return assets.media.slice(0, slotCount(state.layout)).filter((src, i) => !(i === 0 && state.googleAd.enabled) && isVideo(src));
   }
 
   const longestVideo = (videos) => Math.max(...videos.map((v) => v.duration).filter(Number.isFinite), 0);
@@ -672,7 +684,7 @@
   // First empty slot of the current layout, otherwise the first slot.
   function targetSlot() {
     const n = slotCount(state.layout);
-    for (let i = 0; i < n; i++) if (!assets.media[i]) return i;
+    for (let i = 0; i < n; i++) if (!(i === 0 && state.googleAd.enabled) && !assets.media[i]) return i;
     return 0;
   }
 
@@ -699,6 +711,7 @@
       assets.urls[slot] = url;
       assets.thumbs[slot] = video ? videoThumb(img) : url;
       assets.ids[slot] = ++assets.counter;
+      if (slot === 0) state.googleAd.enabled = false;
       if (video) {
         videoPaused = false;
         startVideoLoop();
@@ -831,9 +844,11 @@
     const n = slotCount(state.layout);
     const names = ['Hoofd', '2', '3'];
     $('#slots').innerHTML = Array.from({ length: n }, (_, i) => {
-      const url = assets.thumbs[i];
+      const isAd = i === 0 && state.googleAd.enabled;
+      if (isAd) currentSource(0);
+      const url = isAd ? adSource.thumb : assets.thumbs[i];
       const inner = url ? `<img src="${url}" alt="">` : '<span class="plus">+</span>';
-      const badge = isVideo(assets.media[i]) ? '<i class="slot-badge">▶</i>' : '';
+      const badge = !isAd && isVideo(assets.media[i]) ? '<i class="slot-badge">▶</i>' : '';
       return `<button class="slot${url ? ' filled' : ''}" data-slot="${i}" title="Afbeelding of video ${i + 1} kiezen">${inner}${badge}<small>${names[i]}</small></button>`;
     }).join('');
   }
@@ -870,6 +885,16 @@
 
     if (document.activeElement !== $('#urlInput')) $('#urlInput').value = state.url;
     if (document.activeElement !== $('#wmText')) $('#wmText').value = state.watermark.text;
+    const adFields = ['url', 'headline1', 'headline2', 'description1', 'description2'];
+    adFields.forEach((field) => {
+      const id = 'ad' + field[0].toUpperCase() + field.slice(1);
+      const input = $('#' + id);
+      if (document.activeElement !== input) input.value = state.googleAd[field];
+      const count = $('#' + id + 'Count');
+      if (count) count.textContent = `${input.value.length} / ${input.maxLength}`;
+    });
+    $('#adPreviewBtn').textContent = state.googleAd.enabled ? 'Google Ads-preview actief' : 'Toon Google Ads-preview';
+    $('#adPreviewBtn').classList.toggle('primary', state.googleAd.enabled);
     $('#colorInput').value = state.bg.color;
     $('#customW').value = state.size.w;
     $('#customH').value = state.size.h;
@@ -1000,6 +1025,32 @@
 
     bindText('#urlInput', 'url');
     bindText('#wmText', 'watermark.text');
+    ['url', 'headline1', 'headline2', 'description1', 'description2'].forEach((field) => {
+      const id = 'ad' + field[0].toUpperCase() + field.slice(1);
+      const input = $('#' + id);
+      input.addEventListener('input', () => {
+        state.googleAd[field] = input.value;
+        const count = $('#' + id + 'Count');
+        if (count) count.textContent = `${input.value.length} / ${input.maxLength}`;
+        if (state.googleAd.enabled) {
+          renderSlots();
+          requestRender();
+        }
+      });
+      input.addEventListener('change', () => commit());
+    });
+    $('#adPreviewBtn').addEventListener('click', () => {
+      state.googleAd.enabled = true;
+      state.layout = 'single';
+      state.frame = 'iphone-17-pro';
+      state.orientation = 'portrait';
+      state.fit = 'fill';
+      state.hideMockup = false;
+      deviceCat = 'iphone';
+      renderDevicePicker();
+      fixDeviceColor();
+      afterChange(true);
+    });
 
     $('#colorInput').addEventListener('input', (e) => {
       state.bg.color = e.target.value;
@@ -1118,7 +1169,7 @@
     $('#videoBtn').addEventListener('click', exportVideo);
 
     document.addEventListener('keydown', (e) => {
-      if (e.target.matches('input[type=text], input[type=number]')) return;
+      if (e.target.matches('input[type=text], input[type=number], textarea')) return;
       const mod = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
       if (mod && key === 'z') {

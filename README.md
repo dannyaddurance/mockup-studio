@@ -9,6 +9,7 @@ Dubbelklik `index.html` (Chrome of Edge aanbevolen).
 ## Functies
 
 - Media: tot 3 screenshots of video's (Enkel, Duo, Trio, Stapel) via knop, slepen of plakken (Ctrl+V)
+- Google Ads-preview: maak een indicatieve mobiele zoekadvertentie met een weergave-URL, twee koppen (30 tekens) en twee beschrijvingen (90 tekens); gebruik de bestaande mockup- en exportfuncties. Google kan andere combinaties tonen.
 - Video: speelt af in de mockup, met pauzeknop en tijdlijn; de video-export volgt de lengte van de video (max. 120 s, zonder geluid)
 - Stijlen: Standaard, Glas licht/donker, Vloeibaar glas, Inzet licht/donker, Omlijning, Rand
 - Apparaten met echte verhoudingen (behuizing in mm, schermresolutie), staand of liggend, scherm vullen of passend:
@@ -39,5 +40,6 @@ Dubbelklik `index.html` (Chrome of Edge aanbevolen).
 | `js/effects.js` | Vormen, raamlicht, VHS/glitch, watermerk |
 | `js/animate.js` | Animatiepresets |
 | `js/renderer.js` | WebGL-projectie (3D), multi-layouts en compositie |
+| `js/google-ads.js` | Mobiele Google Ads-zoekadvertentie als mediabron tekenen |
 | `js/app.js` | State, UI, geschiedenis, import/export, video |
 | `js/vendor/` | [Mediabunny](https://github.com/Vanilagy/mediabunny) 1.61.0 (MPL-2.0, ongewijzigd) voor MP4/WebM-encoding |
